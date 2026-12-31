@@ -870,9 +870,69 @@ body.night-mode .plan-price .amount {
   background: var(--surface);
   border-top: 2px solid var(--border);
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+  grid-template-columns: repeat(5, 1fr);
+  padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
   box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.08);
+}
+
+/* Devotional Plans */
+.devotional-plans-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.dev-plan-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px;
+  box-shadow: var(--shadow);
+  cursor: pointer;
+}
+
+.progress-bar-track {
+  width: 100%;
+  height: 10px;
+  background: var(--surface-soft);
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+
+.progress-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--gold), var(--gold-bright));
+  border-radius: 999px;
+  transition: width 0.3s ease;
+}
+
+.days-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.day-row-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+}
+
+.day-row-card.done {
+  border-color: #2C6E49;
+}
+
+.day-row-card.locked {
+  border-style: dashed;
+  border-color: var(--gold);
+  opacity: 0.9;
 }
 
 .nav-item {

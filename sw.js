@@ -1,4 +1,4 @@
-const CACHE_NAME = 'vozes-da-graca-v6';
+const CACHE_NAME = 'vozes-da-graca-v7';
 const ASSETS = [
   './',
   './index.html',

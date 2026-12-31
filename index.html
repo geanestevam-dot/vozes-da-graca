@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=6" />
+  <link rel="stylesheet" href="./styles.css?v=7" />
 </head>
 <body class="night-mode">
   <!-- Barra Superior Acessível (A- / A+ / Noite / Entrar) -->
@@ -130,7 +130,65 @@
       </div>
     </section>
 
-    <!-- ABA 2: ORAÇÕES & SALMOS -->
+    <!-- ABA 2: PLANOS DEVOCIONAIS (ESTILO DIA DO DISCÍPULO) -->
+    <section id="tab-devocional" class="tab-panel">
+      <div class="section-header">
+        <h2 class="page-title">Planos Devocionais</h2>
+        <p class="subtitle">Caminhe dia a dia com Deus em jornadas guiadas de 7, 14, 21 e 30 dias.</p>
+      </div>
+
+      <!-- Lista de Planos -->
+      <div id="plansListView" class="devotional-plans-list"></div>
+
+      <!-- Visão Detalhada de Um Plano -->
+      <div id="planDetailView" class="hidden">
+        <button id="btnBackPlans" class="btn-outline" style="margin-bottom: 14px;" type="button">← Voltar para todos os planos</button>
+        <div class="card-box">
+          <div id="planDetailBadge" class="nudge-badge"></div>
+          <h3 id="planDetailTitle" class="prayer-title" style="margin-bottom: 6px;"></h3>
+          <p id="planDetailSub" class="small-help"></p>
+          <div class="progress-bar-track">
+            <div id="planDetailBar" class="progress-bar-fill" style="width: 0%;"></div>
+          </div>
+          <div id="planDetailProgressText" class="small-help" style="margin: 6px 0 0; font-weight: 700;"></div>
+        </div>
+        <div id="planDaysGrid" class="days-grid"></div>
+      </div>
+
+      <!-- Leitura de Um Dia do Plano -->
+      <div id="dayReaderView" class="hidden">
+        <button id="btnBackDays" class="btn-outline" style="margin-bottom: 14px;" type="button">← Voltar para os dias do plano</button>
+        <article class="prayer-hero-card">
+          <div class="prayer-meta">
+            <span id="dayReaderBadge" class="tag-pill"></span>
+            <span id="dayReaderStatus" class="free-pill hidden">✅ Concluído</span>
+          </div>
+          <h2 id="dayReaderTitle" class="prayer-title"></h2>
+          <blockquote class="verse-box">
+            <p id="dayReaderVerseText" class="verse-text"></p>
+            <footer id="dayReaderVerseRef" class="verse-ref"></footer>
+          </blockquote>
+          <div class="prayer-body-box">
+            <div class="section-kicker">📖 Meditação de Hoje</div>
+            <div id="dayReaderMeditation" class="prayer-text"></div>
+          </div>
+          <div class="reflection-box" style="background: var(--surface-soft); padding: 14px; border-radius: 14px; border: 1px solid var(--border);">
+            <div class="section-kicker">🌱 Passo Prático de Fé Hoje</div>
+            <p id="dayReaderAction"></p>
+          </div>
+          <div class="prayer-body-box">
+            <div class="section-kicker">🙏 Oração do Dia</div>
+            <div id="dayReaderPrayer" class="prayer-text"></div>
+          </div>
+          <div class="action-stack">
+            <button id="btnCompleteDay" class="btn-amen" type="button">✅ Concluir Este Dia (Amém)</button>
+            <button id="btnShareDayWa" class="btn-whatsapp" type="button">📲 Compartilhar Reflexão no WhatsApp</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ABA 3: ORAÇÕES & SALMOS -->
     <section id="tab-biblioteca" class="tab-panel">
       <div class="section-header">
         <h2 class="page-title">450 Orações &amp; Salmos</h2>
@@ -312,11 +370,15 @@
     </div>
   </div>
 
-  <!-- Navegação Inferior Fixa (4 Abas Grandes) -->
-  <nav class="bottom-nav" aria-label="Menu principal">
+  <!-- Navegação Inferior Fixa (5 Abas Claras) -->
+  <nav class="bottom-nav bottom-nav-5" aria-label="Menu principal">
     <button class="nav-item active" data-tab="hoje" type="button">
       <span class="nav-icon">☀️</span>
       <span class="nav-label">Hoje</span>
+    </button>
+    <button class="nav-item" data-tab="devocional" type="button">
+      <span class="nav-icon">📖</span>
+      <span class="nav-label">Devocional</span>
     </button>
     <button class="nav-item" data-tab="biblioteca" type="button">
       <span class="nav-icon">🎧</span>
@@ -332,8 +394,9 @@
     </button>
   </nav>
 
-  <script src="./config.js?v=6"></script>
-  <script src="./data/prayers.js?v=6"></script>
-  <script src="./app.js?v=6"></script>
+  <script src="./config.js?v=7"></script>
+  <script src="./data/prayers.js?v=7"></script>
+  <script src="./data/devotionals.js?v=7"></script>
+  <script src="./app.js?v=7"></script>
 </body>
 </html>

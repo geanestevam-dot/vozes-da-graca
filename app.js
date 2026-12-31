@@ -2,6 +2,7 @@
   const CFG = window.APP_CONFIG;
   const PRAYERS = window.PRAYERS_DATA || [];
   const CATEGORIES = window.PRAYER_CATEGORIES || [];
+  const DEV_PLANS = window.DEVOTIONAL_PLANS || [];
 
   const STORAGE = {
     fontScale: "co_font_scale",
@@ -10,7 +11,8 @@
     memberActive: "co_member_active",
     streak: "co_streak",
     lastAmenDate: "co_last_amen_date",
-    requests: "co_prayer_requests"
+    requests: "co_prayer_requests",
+    devProgress: "co_dev_progress"
   };
 
   let state = {
@@ -25,6 +27,8 @@
     playingId: null,
     activeAudio: null,
     modalPrayer: null,
+    activePlanId: null,
+    activeDayNum: null,
     cardIndex: 0
   };
 
@@ -89,6 +93,8 @@
       $("pdfLockedWrap").classList.remove("hidden");
     }
     renderLibrary();
+    renderDevotionalPlans();
+    if (state.activePlanId) renderPlanDetail(state.activePlanId);
   }
 
   function formatParagraphs(text) {
@@ -327,6 +333,117 @@
     state.modalPrayer = null;
   }
 
+  // --- Devotional Plans (Dia do Discípulo style) ---
+  function loadDevProgress() {
+    try {
+      return JSON.parse(localStorage.getItem(STORAGE.devProgress) || "{}");
+    } catch {
+      return {};
+    }
+  }
+
+  function saveDevProgress(obj) {
+    localStorage.setItem(STORAGE.devProgress, JSON.stringify(obj));
+  }
+
+  function renderDevotionalPlans() {
+    const wrap = $("plansListView");
+    if (!wrap) return;
+    const prog = loadDevProgress();
+    wrap.innerHTML = DEV_PLANS.map((pl) => {
+      const doneArr = prog[pl.id] || [];
+      const pct = Math.round((doneArr.length / pl.daysCount) * 100);
+      return `
+        <article class="dev-plan-card" data-plan="${pl.id}">
+          <div class="item-top" style="margin-bottom:8px;">
+            <span class="tag-pill">${pl.icon} ${pl.daysCount} Dias</span>
+            <span class="free-pill">${doneArr.length}/${pl.daysCount} concluídos</span>
+          </div>
+          <h3 class="item-title" style="margin-bottom:6px;">${pl.title}</h3>
+          <p class="small-help" style="margin-bottom:10px;">${pl.subtitle}</p>
+          <div class="progress-bar-track"><div class="progress-bar-fill" style="width:${pct}%;"></div></div>
+        </article>
+      `;
+    }).join("");
+
+    wrap.querySelectorAll(".dev-plan-card").forEach((el) => {
+      el.addEventListener("click", () => {
+        state.activePlanId = el.dataset.plan;
+        $("plansListView").classList.add("hidden");
+        $("dayReaderView").classList.add("hidden");
+        $("planDetailView").classList.remove("hidden");
+        renderPlanDetail(state.activePlanId);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    });
+  }
+
+  function renderPlanDetail(planId) {
+    const pl = DEV_PLANS.find((x) => x.id === planId);
+    if (!pl) return;
+    const prog = loadDevProgress();
+    const doneArr = prog[pl.id] || [];
+    const pct = Math.round((doneArr.length / pl.daysCount) * 100);
+
+    $("planDetailBadge").textContent = `${pl.icon} Plano de ${pl.daysCount} Dias`;
+    $("planDetailTitle").textContent = pl.title;
+    $("planDetailSub").textContent = pl.subtitle;
+    $("planDetailBar").style.width = `${pct}%`;
+    $("planDetailProgressText").textContent = `Seu progresso: ${doneArr.length} de ${pl.daysCount} dias (${pct}%)`;
+
+    const grid = $("planDaysGrid");
+    grid.innerHTML = pl.days.map((d) => {
+      const isDone = doneArr.includes(d.day);
+      const unlocked = state.isMember || d.free;
+      return `
+        <div class="day-row-card ${isDone ? "done" : ""} ${unlocked ? "" : "locked"}" data-day="${d.day}">
+          <div>
+            <div class="request-date" style="margin-bottom:2px;">DIA ${d.day} DE ${pl.daysCount} · ${d.verseRef}</div>
+            <div style="font-weight:700; font-family:'Lora',serif;">${d.title}</div>
+          </div>
+          <span class="${unlocked ? "free-pill" : "lock-pill"}">
+            ${isDone ? "✅ Feito" : (unlocked ? "Ler" : "🔒 VIP")}
+          </span>
+        </div>
+      `;
+    }).join("");
+
+    grid.querySelectorAll(".day-row-card").forEach((el) => {
+      el.addEventListener("click", () => {
+        const dayNum = parseInt(el.dataset.day, 10);
+        const dayObj = pl.days.find((x) => x.day === dayNum);
+        if (!dayObj) return;
+        if (!state.isMember && !dayObj.free) {
+          switchTab("clube");
+          return;
+        }
+        openDayReader(pl, dayObj);
+      });
+    });
+  }
+
+  function openDayReader(pl, dayObj) {
+    state.activeDayNum = dayObj.day;
+    const prog = loadDevProgress();
+    const isDone = (prog[pl.id] || []).includes(dayObj.day);
+
+    $("planDetailView").classList.add("hidden");
+    $("dayReaderView").classList.remove("hidden");
+    $("dayReaderBadge").textContent = `${pl.icon} Dia ${dayObj.day} de ${pl.daysCount}`;
+    $("dayReaderTitle").textContent = dayObj.title;
+    $("dayReaderVerseText").textContent = `"${dayObj.verseText}"`;
+    $("dayReaderVerseRef").textContent = `— ${dayObj.verseRef}`;
+    $("dayReaderMeditation").innerHTML = formatParagraphs(dayObj.meditation);
+    $("dayReaderAction").textContent = dayObj.actionStep;
+    $("dayReaderPrayer").innerHTML = formatParagraphs(dayObj.prayer);
+
+    $("dayReaderStatus").classList.toggle("hidden", !isDone);
+    const btn = $("btnCompleteDay");
+    btn.classList.toggle("done", isDone);
+    btn.textContent = isDone ? "✅ Dia concluído! (Amém)" : `✅ Concluir Dia ${dayObj.day} (Amém)`;
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
   // --- Prayer Requests Notebook ---
   function loadRequests() {
     try {
@@ -510,7 +627,48 @@
     renderCategoryChips();
     updateMembershipUI();
     renderRequests();
+    renderDevotionalPlans();
     drawBlessingCard();
+
+    if ($("btnBackPlans")) {
+      $("btnBackPlans").addEventListener("click", () => {
+        state.activePlanId = null;
+        $("planDetailView").classList.add("hidden");
+        $("dayReaderView").classList.add("hidden");
+        $("plansListView").classList.remove("hidden");
+        renderDevotionalPlans();
+      });
+    }
+    if ($("btnBackDays")) {
+      $("btnBackDays").addEventListener("click", () => {
+        $("dayReaderView").classList.add("hidden");
+        $("planDetailView").classList.remove("hidden");
+        if (state.activePlanId) renderPlanDetail(state.activePlanId);
+      });
+    }
+    if ($("btnCompleteDay")) {
+      $("btnCompleteDay").addEventListener("click", () => {
+        const pl = DEV_PLANS.find((x) => x.id === state.activePlanId);
+        if (!pl || !state.activeDayNum) return;
+        const prog = loadDevProgress();
+        const arr = new Set(prog[pl.id] || []);
+        arr.add(state.activeDayNum);
+        prog[pl.id] = Array.from(arr).sort((a, b) => a - b);
+        saveDevProgress(prog);
+        const dayObj = pl.days.find((x) => x.day === state.activeDayNum);
+        if (dayObj) openDayReader(pl, dayObj);
+        renderDevotionalPlans();
+      });
+    }
+    if ($("btnShareDayWa")) {
+      $("btnShareDayWa").addEventListener("click", () => {
+        const pl = DEV_PLANS.find((x) => x.id === state.activePlanId);
+        const dayObj = pl && pl.days.find((x) => x.day === state.activeDayNum);
+        if (!pl || !dayObj) return;
+        const msg = `📖 *Devocional Vozes da Graça — Dia ${dayObj.day}*\n*${dayObj.title}*\n\n"${dayObj.verseText}" (${dayObj.verseRef})\n\n🙏 Que Deus abençoe o seu dia!`;
+        window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank");
+      });
+    }
 
     // Wire plan links & support WhatsApp from config.js
     $("monthlyPrice").textContent = CFG.plans.monthly.price;
