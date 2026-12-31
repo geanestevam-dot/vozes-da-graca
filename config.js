@@ -1,8 +1,8 @@
 // Configuração Central — Clube Cantinho de Oração (Vozes da Graça)
 // Troque os links abaixo pelos seus links reais de assinatura mensal/anual (Kiwify, Hotmart, Kirvano, Cakto ou Mercado Pago).
 window.APP_CONFIG = {
-  brandName: "Cantinho de Oração",
-  channelName: "Vozes da Graça",
+  brandName: "Vozes da Graça",
+  channelName: "Clube de Oração",
   tagline: "Sua companhia diária de fé, paz e oração em áudio",
 
   // Planos de Assinatura Recorrente (Oferta de Lançamento para Testar Conversão)

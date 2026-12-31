@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cantinho-oracao-v5';
+const CACHE_NAME = 'vozes-da-graca-v6';
 const ASSETS = [
   './',
   './index.html',
