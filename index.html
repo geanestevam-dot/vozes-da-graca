@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Cantinho de Oração — Vozes da Graça</title>
+  <meta name="description" content="Sua companhia diária de fé: orações em áudio, salmos para dormir em paz e devocionais em letra grande do canal Vozes da Graça." />
+  <meta name="theme-color" content="#1E3A2F" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css?v=5" />
+</head>
+<body class="night-mode">
+  <!-- Barra Superior Acessível (A- / A+ / Noite / Entrar) -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">✝</span>
+        <div>
+          <div class="brand-title">Cantinho de Oração</div>
+          <div class="brand-sub">Vozes da Graça</div>
+        </div>
+      </div>
+      <div class="a11y-controls" role="group" aria-label="Ajustes de leitura">
+        <button id="btnFontDown" class="icon-pill" type="button" title="Diminuir letra">A-</button>
+        <button id="btnFontUp" class="icon-pill" type="button" title="Aumentar letra">A+</button>
+        <button id="btnTheme" class="icon-pill" type="button" title="Modo Noite">🌙</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Faixa de Status (Assinante ou Amostra Gratuita) -->
+  <div id="memberBanner" class="member-banner">
+    <div class="member-banner-inner">
+      <span id="memberStatusText">✨ Você está na amostra gratuita (3 orações abertas)</span>
+      <button id="btnBannerAction" class="btn-mini-gold" type="button">Entrar / Assinar</button>
+    </div>
+  </div>
+
+  <!-- Barra Admin (só aparece com ?admin=1) -->
+  <div id="adminBar" class="admin-bar hidden">
+    <span>🛠️ Modo Criador:</span>
+    <button id="btnToggleVipDemo" class="btn-mini-dark" type="button">Alternar Visitante ↔ Assinante</button>
+    <button id="btnResetDemo" class="btn-mini-dark" type="button">Limpar Dados Locais</button>
+  </div>
+
+  <main class="container">
+    <!-- ABA 1: HOJE -->
+    <section id="tab-hoje" class="tab-panel active">
+      <div class="greeting-card">
+        <div class="greeting-top">
+          <span id="greetingTime" class="greeting-badge">Bom dia com Deus</span>
+          <span id="streakBadge" class="streak-badge">🔥 0 dias de fé</span>
+        </div>
+        <h1 id="todayDateTitle" class="page-title">Sua Oração de Hoje</h1>
+        <p class="subtitle">Sente-se em um lugar tranquilo, aperte o botão verde abaixo e deixe Deus falar ao seu coração.</p>
+      </div>
+
+      <!-- Card da Oração do Dia -->
+      <article id="todayPrayerCard" class="prayer-hero-card">
+        <div class="prayer-meta">
+          <span id="todayCategory" class="tag-pill">🌙 Dormir em Paz</span>
+          <span id="todayDuration" class="duration-pill">🎧 3 min</span>
+        </div>
+        <h2 id="todayTitle" class="prayer-title">Carregando oração...</h2>
+
+        <!-- Player Gigante 65+ -->
+        <div class="audio-player-box">
+          <button id="btnPlayToday" class="btn-play-giant" type="button">
+            <span id="playTodayIcon" class="play-icon">▶</span>
+            <span id="playTodayLabel">OUVIR ORAÇÃO DE HOJE</span>
+          </button>
+          <div class="audio-progress-wrap">
+            <input id="todayProgress" class="audio-range" type="range" min="0" max="100" value="0" aria-label="Progresso do áudio" />
+            <div class="audio-times">
+              <span id="todayCurTime">0:00</span>
+              <span id="todayDurTime">--:--</span>
+            </div>
+          </div>
+          <div class="audio-subcontrols">
+            <span id="audioStatusMsg" class="audio-status">Toque para ouvir em voz calma e clara</span>
+            <div class="speed-group">
+              <button class="speed-btn" data-rate="0.85" type="button">Mais devagar</button>
+              <button class="speed-btn active" data-rate="1.0" type="button">Normal</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Versículo -->
+        <blockquote class="verse-box">
+          <p id="todayVerseText" class="verse-text"></p>
+          <footer id="todayVerseRef" class="verse-ref"></footer>
+        </blockquote>
+
+        <!-- Reflexão -->
+        <div class="reflection-box">
+          <div class="section-kicker">💛 Palavra para o seu coração</div>
+          <p id="todayReflection"></p>
+        </div>
+
+        <!-- Texto da Oração -->
+        <div class="prayer-body-box">
+          <div class="section-kicker">🙏 Ore comigo agora</div>
+          <div id="todayPrayerBody" class="prayer-text"></div>
+        </div>
+
+        <!-- Ações Principais -->
+        <div class="action-stack">
+          <button id="btnAmenToday" class="btn-amen" type="button">
+            🙏 Já fiz minha oração de hoje (Amém)
+          </button>
+          <button id="btnShareTodayWa" class="btn-whatsapp" type="button">
+            📲 Enviar esta bênção no WhatsApp
+          </button>
+          <button id="btnPrintToday" class="btn-outline" type="button">
+            🖨️ Imprimir esta oração em Letra Grande
+          </button>
+        </div>
+      </article>
+
+      <!-- Convite suave para assinatura (visível apenas para não assinantes) -->
+      <div id="todayUpgradeCard" class="upgrade-nudge-card">
+        <div class="nudge-badge">✨ Clube Cantinho de Oração · Oferta de Lançamento</div>
+        <h3>Gostou de ter esse momento de paz?</h3>
+        <p>Libere <strong>450 orações (90 por tema), salmos para dormir em paz, cartões de WhatsApp</strong> e o <strong>Livreto em Letra Gigante com os Próximos Testemunhos Inéditos do Canal (PDF)</strong> — por apenas <strong>R$ 9,90/mês</strong> (menos de 33 centavos por dia).</p>
+        <button class="btn-gold-large js-open-club" type="button">Quero Assinar por R$ 9,90/mês (+ PDF Grátis)</button>
+      </div>
+    </section>
+
+    <!-- ABA 2: ORAÇÕES & SALMOS -->
+    <section id="tab-biblioteca" class="tab-panel">
+      <div class="section-header">
+        <h2 class="page-title">450 Orações &amp; Salmos</h2>
+        <p class="subtitle">90 orações especiais em cada tema. Escolha o que o seu coração precisa hoje.</p>
+      </div>
+
+      <input id="librarySearch" type="search" class="input-large" placeholder="🔍 Buscar por palavra, salmo ou tema (ex: insônia, filhos, cura)..." />
+      <div id="categoryChips" class="chips-row" role="tablist"></div>
+      <div id="libraryCount" class="small-help" style="margin-bottom: 10px;"></div>
+      <div id="prayerList" class="prayer-list"></div>
+      <button id="btnLoadMore" class="btn-outline hidden" style="margin-top: 14px;" type="button">Carregar mais orações</button>
+    </section>
+
+    <!-- ABA 3: MEUS PEDIDOS -->
+    <section id="tab-pedidos" class="tab-panel">
+      <div class="section-header">
+        <h2 class="page-title">Meus Pedidos de Oração</h2>
+        <p class="subtitle">Escreva aqui os nomes dos seus filhos, netos e causas. Tudo fica guardado com privacidade no seu celular.</p>
+      </div>
+
+      <form id="requestForm" class="card-box">
+        <label for="requestInput" class="field-label">Por quem ou pelo que você deseja orar hoje?</label>
+        <textarea id="requestInput" class="textarea-large" rows="3" placeholder="Ex: Pela saúde da minha filha, pela paz na minha casa, pelo emprego do meu neto..."></textarea>
+        <button class="btn-primary-large" type="submit">🙏 Guardar no Meu Caderno de Oração</button>
+      </form>
+
+      <div id="requestsList" class="requests-list"></div>
+    </section>
+
+    <!-- ABA 4: CLUBE VIP & PRESENTES -->
+    <section id="tab-clube" class="tab-panel">
+      <!-- Área de Login 1 Clique -->
+      <div id="memberAccessBox" class="card-box access-card">
+        <div class="section-kicker">🔑 Já faz parte do Clube?</div>
+        <h3 class="card-heading">Entre sem precisar de senha</h3>
+        <p class="small-help">Digite o mesmo e-mail que você usou na hora da assinatura:</p>
+        <form id="emailLoginForm" class="login-row">
+          <input id="memberEmailInput" type="email" class="input-large" placeholder="seuemail@exemplo.com" required />
+          <button class="btn-primary-large" type="submit">Liberar Meu Acesso</button>
+        </form>
+        <p id="loginFeedback" class="login-feedback"></p>
+      </div>
+
+      <!-- Status Ativo (só aparece para assinante) -->
+      <div id="activeMemberBox" class="card-box vip-active-card hidden">
+        <div class="vip-pill">✨ ASSINANTE ATIVO</div>
+        <h3>Bem-vindo(a) ao Clube Cantinho de Oração!</h3>
+        <p id="activeMemberEmail" class="small-help"></p>
+        <p>Todas as orações em áudio, salmos da noite e cartões de WhatsApp estão 100% liberados para você.</p>
+        <button id="btnLogout" class="btn-outline" type="button">Sair desta conta</button>
+      </div>
+
+      <!-- Oferta de Assinatura Mensal e Anual -->
+      <div id="plansSection" class="plans-wrapper">
+        <div class="section-header">
+          <div class="nudge-badge">💛 Assinatura Mensal Sem Complicação</div>
+          <h2 class="page-title">Tenha o Cantinho de Oração Todos os Dias</h2>
+          <p class="subtitle">Feito com carinho para você ouvir de manhã, antes de dormir e compartilhar bênçãos com quem ama.</p>
+        </div>
+
+        <ul class="benefits-list">
+          <li>✅ <strong>450 Orações e Salmos completos</strong> (90 para Dormir em Paz, 90 por Filhos e Netos, 90 por Saúde, 90 para Acalmar o Coração e 90 de Proteção do Lar)</li>
+          <li>✅ <strong>Livreto Exclusivo em Letra Gigante (PDF): Histórias de Fé Inéditas</strong> — leia antes de todo mundo os próximos testemunhos que vão ao ar no canal + 15 Orações Poderosas (incluso já no Plano Mensal!)</li>
+          <li>✅ <strong>Letra Grande Ajustável (A+ / A-)</strong> e Tela Escura suave que não cansa a vista à noite</li>
+          <li>✅ <strong>Cartões de Bom Dia e Versículos</strong> prontos para enviar no WhatsApp da família</li>
+          <li>✅ <strong>Garantia de 7 dias e cancelamento fácil</strong> a qualquer momento pelo WhatsApp</li>
+        </ul>
+
+        <div class="plans-grid">
+          <!-- Plano Mensal -->
+          <div class="plan-card featured">
+            <div class="plan-badge" id="monthlyBadge">Oferta de Lançamento · + PDF Grátis</div>
+            <h3 class="plan-name">Plano Mensal</h3>
+            <div class="plan-price">
+              <span class="currency">R$</span>
+              <span id="monthlyPrice" class="amount">9,90</span>
+              <span class="period">/mês</span>
+            </div>
+            <p class="plan-desc">Menos de R$ 0,33 por dia! Libera todas as 450 orações + o Livreto PDF em Letra Gigante na hora. Cancele quando quiser.</p>
+            <a id="btnCheckoutMonthly" href="#" target="_blank" rel="noopener" class="btn-gold-large">
+              Quero Assinar por R$ 9,90/mês
+            </a>
+          </div>
+
+          <!-- Plano Anual -->
+          <div class="plan-card">
+            <div class="plan-badge soft" id="annualBadge">Economize 33% · 12 Meses</div>
+            <h3 class="plan-name">Plano Anual</h3>
+            <div class="plan-price">
+              <span class="currency">R$</span>
+              <span id="annualPrice" class="amount">79,90</span>
+              <span class="period">/ano</span>
+            </div>
+            <p class="plan-desc">Equivale a apenas <strong>R$ 6,65 por mês</strong> com 12 meses de acesso total + Livreto de 30 Orações em Letra Gigante (PDF).</p>
+            <a id="btnCheckoutAnnual" href="#" target="_blank" rel="noopener" class="btn-primary-large">
+              Quero o Plano Anual com Desconto
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Download do Livreto PDF Letra Gigante (liberado no Mensal e no Anual!) -->
+      <div class="card-box pdf-card">
+        <div class="section-kicker">📖 Incluso no Plano Mensal e Anual</div>
+        <h3 class="card-heading">Livreto PDF em Letra Gigante: Testemunhos Inéditos do Canal + 15 Orações</h3>
+        <p class="small-help">Leia em primeira mão os próximos testemunhos emocionantes que ainda vamos contar no canal Vozes da Graça, tudo em letra bem grande para ler no celular ou imprimir em folha A4.</p>
+        <div id="pdfUnlockedWrap" class="hidden">
+          <a id="btnDownloadPdf" href="./pdf/Livreto_Testemunhos_Ineditos_e_Oracoes_Vozes_da_Graca.pdf" download class="btn-gold-large">
+            📥 Baixar Meu Livreto PDF em Letra Gigante
+          </a>
+        </div>
+        <div id="pdfLockedWrap">
+          <button class="btn-outline js-scroll-plans" type="button">
+            🔒 Liberado imediatamente ao assinar o Plano Mensal (R$ 9,90/mês)
+          </button>
+        </div>
+      </div>
+
+      <!-- Gerador de Cartão de Bom Dia / Versículo para WhatsApp -->
+      <div class="card-box">
+        <div class="section-kicker">🎁 Presente para enviar à família</div>
+        <h3 class="card-heading">Cartão de Bênção para WhatsApp</h3>
+        <p class="small-help">Baixe a imagem pronta com o versículo de hoje e envie no grupo da família ou para seus filhos e netos:</p>
+        <canvas id="blessingCanvas" width="1080" height="1080" class="blessing-canvas"></canvas>
+        <div class="action-stack">
+          <button id="btnDownloadCard" class="btn-whatsapp" type="button">📥 Baixar Cartão para o Celular</button>
+          <button id="btnNextCardVerse" class="btn-outline" type="button">🔄 Trocar Versículo do Cartão</button>
+        </div>
+      </div>
+
+      <!-- Botão de Suporte Humano no WhatsApp -->
+      <div class="card-box support-card">
+        <h3 class="card-heading">💬 Precisa de ajuda para assinar ou entrar?</h3>
+        <p class="small-help">Nossa equipe ajuda você passo a passo pelo WhatsApp, com toda paciência e carinho.</p>
+        <a id="btnSupportWa" href="#" target="_blank" rel="noopener" class="btn-whatsapp">
+          Falar com Suporte no WhatsApp
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal de Leitura/Áudio de uma Oração da Biblioteca -->
+  <div id="prayerModal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <span id="modalCategory" class="tag-pill"></span>
+        <button id="btnCloseModal" class="btn-close-modal" type="button">✕ Fechar</button>
+      </div>
+      <h2 id="modalTitle" class="prayer-title"></h2>
+      <div class="audio-player-box">
+        <button id="btnPlayModal" class="btn-play-giant" type="button">
+          <span id="playModalIcon" class="play-icon">▶</span>
+          <span id="playModalLabel">OUVIR ESTA ORAÇÃO</span>
+        </button>
+        <div class="audio-progress-wrap">
+          <input id="modalProgress" class="audio-range" type="range" min="0" max="100" value="0" aria-label="Progresso do áudio" />
+          <div class="audio-times">
+            <span id="modalCurTime">0:00</span>
+            <span id="modalDurTime">--:--</span>
+          </div>
+        </div>
+      </div>
+      <blockquote class="verse-box">
+        <p id="modalVerseText" class="verse-text"></p>
+        <footer id="modalVerseRef" class="verse-ref"></footer>
+      </blockquote>
+      <div class="reflection-box">
+        <div class="section-kicker">💛 Reflexão</div>
+        <p id="modalReflection"></p>
+      </div>
+      <div class="prayer-body-box">
+        <div class="section-kicker">🙏 Oração</div>
+        <div id="modalPrayerBody" class="prayer-text"></div>
+      </div>
+      <div class="action-stack">
+        <button id="btnShareModalWa" class="btn-whatsapp" type="button">📲 Enviar no WhatsApp</button>
+        <button id="btnCloseModalBottom" class="btn-outline" type="button">Voltar para a lista</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Navegação Inferior Fixa (4 Abas Grandes) -->
+  <nav class="bottom-nav" aria-label="Menu principal">
+    <button class="nav-item active" data-tab="hoje" type="button">
+      <span class="nav-icon">☀️</span>
+      <span class="nav-label">Hoje</span>
+    </button>
+    <button class="nav-item" data-tab="biblioteca" type="button">
+      <span class="nav-icon">🎧</span>
+      <span class="nav-label">Orações</span>
+    </button>
+    <button class="nav-item" data-tab="pedidos" type="button">
+      <span class="nav-icon">🙏</span>
+      <span class="nav-label">Pedidos</span>
+    </button>
+    <button class="nav-item" data-tab="clube" type="button">
+      <span class="nav-icon">💛</span>
+      <span class="nav-label">Clube VIP</span>
+    </button>
+  </nav>
+
+  <script src="./config.js?v=5"></script>
+  <script src="./data/prayers.js?v=5"></script>
+  <script src="./app.js?v=5"></script>
+</body>
+</html>

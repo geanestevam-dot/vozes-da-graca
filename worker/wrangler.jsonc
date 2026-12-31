@@ -1,0 +1,11 @@
+{
+  "name": "cantinho-de-oracao-api",
+  "main": "index.js",
+  "compatibility_date": "2026-12-01",
+  "kv_namespaces": [
+    {
+      "binding": "MEMBERS_KV",
+      "id": "SUBSTITUA_PELO_ID_DO_SEU_KV"
+    }
+  ]
+}

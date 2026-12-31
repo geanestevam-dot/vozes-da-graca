@@ -1,0 +1,19 @@
+{
+  "name": "Cantinho de Oração — Vozes da Graça",
+  "short_name": "Cantinho de Oração",
+  "description": "Seu cantinho diário de paz: orações em áudio, salmos para dormir e devocionais em letra grande do canal Vozes da Graça.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#FAF6EE",
+  "theme_color": "#1E3A2F",
+  "orientation": "portrait",
+  "lang": "pt-BR",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
